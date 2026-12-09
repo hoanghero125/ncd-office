@@ -11,17 +11,26 @@ command -v "$JQ" >/dev/null 2>&1 || exit 0
 
 # 2. Only ncd:* agents are guarded.
 input=$(cat)
+# The values are read one per line, so a line break inside one of them would
+# shift the others. The first line counts such values; any is refused below.
 {
+  IFS= read -r multiline
   IFS= read -r agent_type
   IFS= read -r cwd
   IFS= read -r path
 } < <(printf '%s' "$input" | "$JQ" -r '
-  (.agent_type // "" | tostring),
-  (.cwd // "" | tostring),
-  (.tool_input.file_path // .tool_input.notebook_path // "" | tostring)' 2>/dev/null)
+  ([.agent_type, .cwd, .tool_input.file_path, .tool_input.notebook_path]
+    | map(select(type == "string" and test("[\\n\\r]"))) | length | tostring),
+  (.agent_type // "" | tostring | split("\n")[0] // ""),
+  (.cwd // "" | tostring | split("\n")[0] // ""),
+  (.tool_input.file_path // .tool_input.notebook_path // "" | tostring | split("\n")[0] // "")' 2>/dev/null)
 
 [[ $agent_type == ncd:* ]] || exit 0
 role=$(lower "${agent_type##*:}")
+if [[ $multiline != 0 ]]; then
+  echo "ncd-office: a path or folder name with a line break in it is refused for the $role role." >&2
+  exit 2
+fi
 
 # 3. Absolute, slash-separated path with . and .. resolved.
 [[ -n $path ]] || exit 0
