@@ -173,6 +173,12 @@ A Standard task uses several times the tokens of doing it in one session, becaus
 - The file-permission hook has run on Linux and WSL. macOS and Windows outside WSL are untested.
 - A running session keeps the plugin text it loaded. After an update, type `/reload-plugins` in that session.
 
+## About the name
+
+*ncd* is short for *nhà cộng đồng*, Vietnamese for "community house": the shared house in a village where everyone has a job and nothing leaves until someone else has looked it over. The team is set up like that household, and that is where the name comes from.
+
+That is the whole of the metaphor. It is only a name. Everywhere else in this README, in the commands and in what the team writes to you, the plain technical terms are used: Lead, Dev, Reviewer, QC, pipeline, fix round.
+
 ## License
 
 MIT
