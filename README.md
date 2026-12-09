@@ -2,6 +2,8 @@
 
 An adaptive software team in one command, for [Claude Code](https://claude.com/claude-code).
 
+> **About the name.** *ncd* is short for *nhà cộng đồng*, Vietnamese for "community house": the shared house in a village where everyone has a job and nothing leaves until someone else has looked it over. The team is set up like that household. That is the whole of the metaphor: from here on, this README and the team itself use plain technical terms (Lead, Dev, Reviewer, QC, pipeline, fix round).
+
 `/ncd:office <anything>` hands your work to a team of role subagents. It reads how your project works, sizes up the task, starts only the roles the task needs, each on a fitting model, and ends in the handover your project expects. The agent that writes the code never decides whether it is correct.
 
 It works on a one-line fix in a company codebase, on research that ends in a report, and on a product started from nothing.
@@ -172,12 +174,6 @@ A Standard task uses several times the tokens of doing it in one session, becaus
 - The GitLab commands are written from GitLab's documentation and have not run against a live GitLab project.
 - The file-permission hook has run on Linux and WSL. macOS and Windows outside WSL are untested.
 - A running session keeps the plugin text it loaded. After an update, type `/reload-plugins` in that session.
-
-## About the name
-
-*ncd* is short for *nhà cộng đồng*, Vietnamese for "community house": the shared house in a village where everyone has a job and nothing leaves until someone else has looked it over. The team is set up like that household, and that is where the name comes from.
-
-That is the whole of the metaphor. It is only a name. Everywhere else in this README, in the commands and in what the team writes to you, the plain technical terms are used: Lead, Dev, Reviewer, QC, pipeline, fix round.
 
 ## License
 
