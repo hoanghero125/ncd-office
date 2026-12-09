@@ -2,7 +2,16 @@
 
 An adaptive software team in one command, for [Claude Code](https://claude.com/claude-code).
 
-*ncd* is short for *nhà cộng đồng*, Vietnamese for "community house": the shared house where everyone has a job and nothing leaves until someone else has looked it over. This plugin runs your work the same way. `/ncd:office <anything>` hands it to a household of role subagents: a Lead that talks to you and owns git, a Dev that builds, a QA that writes the tests first, a Reviewer and a Security auditor that read every change, and a QC that gives the final GO or NO-GO. It reads how your project works, sizes up the task, starts only the roles the task needs, each on a fitting model, and ends in the handover your project expects. The agent that writes the code never decides whether it is correct.
+*ncd* is *nhà cộng đồng*, Vietnamese for "community house": everyone has a job, and nothing leaves until someone else has looked it over.
+
+`/ncd:office <anything>` runs your work that way, with a household of role subagents:
+
+- a **Lead** that talks to you and owns git;
+- a **Dev** that builds, and a **QA** that writes the tests first;
+- a **Reviewer** and a **Security** auditor that read every change;
+- a **QC** that gives the final GO or NO-GO.
+
+It learns how your project works, sizes the task, and starts only the roles the task needs. The agent that writes the code never decides whether it is correct.
 
 It works on a one-line fix in a company codebase, on research that ends in a report, and on a product started from nothing.
 
