@@ -1,0 +1,14 @@
+{
+  "name": "ncd-office",
+  "description": "ncd-office: an adaptive software team for Claude Code, in one command.",
+  "owner": {
+    "name": "hoanghero125"
+  },
+  "plugins": [
+    {
+      "name": "ncd",
+      "source": "./",
+      "description": "An adaptive software team in one command: /ncd:office <task>"
+    }
+  ]
+}

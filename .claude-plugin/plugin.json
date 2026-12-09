@@ -1,0 +1,18 @@
+{
+  "name": "ncd",
+  "version": "0.1.0",
+  "description": "ncd-office: an adaptive software team in one command. Sizes up the task, staffs the roles it needs on fitting models, and never lets the author of code judge it.",
+  "author": {
+    "name": "hoanghero125"
+  },
+  "license": "MIT",
+  "keywords": [
+    "subagents",
+    "team",
+    "workflow",
+    "review",
+    "qa"
+  ],
+  "repository": "https://github.com/hoanghero125/ncd-office",
+  "homepage": "https://github.com/hoanghero125/ncd-office"
+}
