@@ -101,6 +101,7 @@ The main session is the **Lead**. It runs on the model you picked with `/model`,
 
 **Why the cap on Fable and Mythos.** Models above Opus use far more of your usage per task. A checker has to be at least as strong as the author, and the authors run on Sonnet, so Opus already clears that bar. The Lead stays on your model because you chose it for the session, and the Architect stays on it because it runs once and everything after builds on its decisions.
 
+- A hook enforces the cap: a judgment role started without a model from a Fable or Mythos session is refused until it is started on Opus. So the cap holds through long sessions and context compaction.
 - `--max` on a request, or `ceiling: none` in the settings, lifts the cap for work you call critical.
 - If Dev fails the same defect twice, the third attempt is a fresh Dev on your model, capped the same way.
 - `--economy` puts every judgment role on Sonnet.

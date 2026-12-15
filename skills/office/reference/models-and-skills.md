@@ -27,6 +27,10 @@ So when you are running on a model above Opus:
 - `--max` in the request, or `ceiling: none` in the settings, lifts the ceiling for work the owner calls critical: every Decide-tier role then runs on your model.
 - When you are running on Opus or below, nothing changes: the Decide tier follows your model.
 
+**A hook enforces the ceiling.** When the calling session is on a model above Opus and `ncd:analyst`, `ncd:reviewer`, `ncd:security`, `ncd:qc` or `ncd:tech-lead` is started with no model on the call, the call is refused with a note to pass `opus`. This matters most after the conversation has been compacted, when this rule is no longer in front of you. For `--max`, put the line `Ceiling: lifted` in the role's brief; `ceiling: none` in the settings turns the check off.
+
+**Build-tier roles stay on Sonnet.** Pass a bigger model for `ncd:dev` or `ncd:qa` only for round 3 of a fix loop. A job that seems too hard for Sonnet usually has a brief that is not finished: sharpen the brief, or split the job. Documents, diagrams and write-ups are not a reason to raise Dev's model; they go to the Reporter or the Analyst.
+
 Each agent file already sets its model, so normally you pass none. Pass a model on the call only for:
 
 - **The ceiling above,** when you run on a model above Opus.

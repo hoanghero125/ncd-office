@@ -152,7 +152,8 @@ What keeps it fast:
 ## Starting roles
 
 - Roles are subagents named `ncd:scout`, `ncd:analyst`, `ncd:architect`, `ncd:dev`, `ncd:qa`, `ncd:reviewer`, `ncd:security`, `ncd:qc`, `ncd:reporter`, `ncd:helper`, `ncd:tech-lead`.
-- If you are running on a model above Opus (Fable, Mythos), start the judgment roles on Opus, not on your model; only the Architect keeps yours (`reference/models-and-skills.md`, "The ceiling").
+- If you are running on a model above Opus (Fable, Mythos), start the judgment roles (`ncd:analyst`, `ncd:reviewer`, `ncd:security`, `ncd:qc`, `ncd:tech-lead`) with `model: opus` on the call, every time; only the Architect keeps yours (`reference/models-and-skills.md`, "The ceiling"). A hook refuses the call when you forget. Dev and QA stay on Sonnet except in round 3.
+- After the conversation is compacted, read this skill again before you start another role. A summary does not carry these rules.
 - A role sees nothing of this conversation. Its brief is all it has.
 - Roles cannot ask the owner anything. Their questions come back in their reports; you decide which to answer yourself and which to ask the owner.
 - Send a fix round to the same agent so it keeps its context.
