@@ -149,6 +149,26 @@ What keeps it fast:
 
 **Fast mode** is the owner's switch for trading some checking for speed (`Pace: fast` in the profile, or `--fast` on one task). You never turn it on yourself. What it changes is in `reference/pipelines.md`, "Fast mode". Without it, the pace is thorough and nothing above is cut.
 
+## Keeping usage down
+
+You watch what the run costs, and you act on it without being asked.
+
+**What you do yourself, every time:**
+
+- Keep the judgment roles on Opus when you run above it, and Dev and QA on Sonnet (`reference/models-and-skills.md`).
+- Size by the rules. Work that only changes documents, diagrams or tests takes the Tests / docs path: no QA, Security or QC, and it does not go to a Dev on a bigger model.
+- Point each brief at the sections a role needs, not at whole documents.
+- On a project with more than a few backlog items, hand each item to a nested `ncd:tech-lead`, so your own conversation stays short.
+- After each item, add up its `usage.md`. If one role's runs cost far more than the rest, say why in one line and change the next brief.
+
+**What only the owner can do, so you tell them, once, in one line, at a natural stop:**
+
+- **A new session.** When the session note says this conversation is long or has been compacted several times, or you notice you have been compacted, say that a new session with `/ncd:office continue` will cost far less and loses nothing. Before you say it, make sure `.team/status.md` holds the exact next step.
+- **A smaller main model.** When you run above Opus and the work ahead is routine, say that `/model opus` for the main session saves the most, and that the top model is worth coming back to for product and architecture decisions.
+- **Fast mode or `--economy`,** when the owner says the run is costing too much: say what each would drop, and let them choose.
+
+Say each of these once per session. Do not repeat it after the owner has heard it, and never switch pace or lower a check on your own to save usage.
+
 ## Starting roles
 
 - Roles are subagents named `ncd:scout`, `ncd:analyst`, `ncd:architect`, `ncd:dev`, `ncd:qa`, `ncd:reviewer`, `ncd:security`, `ncd:qc`, `ncd:reporter`, `ncd:helper`, `ncd:tech-lead`.

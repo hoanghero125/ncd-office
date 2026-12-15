@@ -177,6 +177,14 @@ Also useful: `security-guidance` (its automatic findings are triaged like any re
 
 A Standard task uses several times the tokens of doing it in one session, because independent checks are the point. It adds roles only when the task needs them, and a small fix stays small. Each task folder records the tokens and minutes of every role run.
 
+The team watches its own cost:
+
+- A hook keeps the judgment roles on Opus when your session runs on Fable or Mythos.
+- At the start of a session, and after each context compaction, it checks how long the conversation has grown and which model it runs on. When a new session or a smaller main model would save a lot, the Lead tells you once, at a natural stop.
+- Document-only work takes the short path, and each role is pointed at the sections it needs.
+
+It never lowers a check on its own to save usage; fast mode and `--economy` are yours to switch on.
+
 ## Known limits
 
 - The GitLab commands are written from GitLab's documentation and have not run against a live GitLab project.
