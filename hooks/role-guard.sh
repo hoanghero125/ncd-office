@@ -122,16 +122,33 @@ if [[ -z $root ]]; then
   fi
 fi
 
-# The agent's cwd may be the main checkout while the file is in a worktree of
-# the same repository: that worktree is the project copy for this file.
-if [[ -n $root && $path != "$root/"* ]]; then
-  pdir=$(dirname "$path")
-  while [[ ! -d $pdir && $pdir != / ]]; do pdir=$(dirname "$pdir"); done
+# Nearest existing folder of the file.
+pdir=$(dirname "$path")
+while [[ ! -d $pdir && $pdir != / ]]; do pdir=$(dirname "$pdir"); done
+
+# The agent's cwd can be a folder that is gone (a removed worktree) or outside
+# the project. Then find the project from the file itself.
+if [[ -z $root ]]; then
+  dir=$pdir
+  while :; do
+    if [[ -d ${dir%/}/.team ]]; then root=${dir%/}; area=$root; break; fi
+    [[ $dir == / ]] && break
+    dir=$(dirname "$dir")
+  done
+fi
+
+# The file may be in a worktree of the project's repository while the agent's
+# cwd is elsewhere: that worktree is the project copy for this file. Only a
+# registered worktree counts; a scratch copy made with cp is not the project.
+if [[ -z $root || $path != "$root/"* ]]; then
   common=$(git -C "$pdir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
   if [[ -n $common ]]; then
     main=$(normalize "$(dirname "$common")")
-    if [[ $main == "$root" || $main == "$root/"* ]]; then
-      area=$(normalize "$(git -C "$pdir" rev-parse --show-toplevel 2>/dev/null)")
+    top=$(normalize "$(git -C "$pdir" rev-parse --show-toplevel 2>/dev/null)")
+    if [[ -z $root && -d $main/.team ]]; then root=$main; area=$main; fi
+    if [[ -n $root && ( $main == "$root" || $main == "$root/"* ) ]] \
+       && git -C "$main" worktree list --porcelain 2>/dev/null | grep -qxF "worktree $top"; then
+      area=$top
     fi
   fi
 fi
@@ -155,6 +172,16 @@ esac
 # 5. Working files under .team/ are open to every role.
 if [[ -n $root && $path == "$root/.team/"* ]]; then exit 0; fi
 
+# So is scratch space: a temporary folder that is not the project or one of its
+# worktrees. Without this, a role that needs a helper script writes it through
+# the shell instead.
+if [[ -z $root || ( $path != "$root/"* && $path != "$area/"* ) ]]; then
+  tmp=$(normalize "${TMPDIR:-/tmp}")
+  case $path in
+    /tmp/*|/private/tmp/*|/var/folders/*|/private/var/folders/*|"$tmp"/*|/[a-z]/[Uu]sers/*/[Aa]pp[Dd]ata/[Ll]ocal/[Tt]emp/*) exit 0 ;;
+  esac
+fi
+
 # Read a list file, skipping blank lines and # comments.
 list_lines() {
   local line
@@ -176,11 +203,11 @@ is_test_path() {
   IFS=/ read -ra segs <<< "${lc%/*}"
   for seg in "${segs[@]}"; do
     case $seg in
-      test|tests|__tests__|spec|specs|e2e|*.tests|*.test) return 0 ;;
+      test|tests|testing|__tests__|__mocks__|__fixtures__|spec|specs|e2e|e2e-*|acceptance|fixtures|cypress|playwright|bench|benches|benchmark|benchmarks|__snapshots__|*.tests|*.test) return 0 ;;
     esac
   done
   case $base in
-    test_*|*_test.*|*-test.*|*.test.*|*_spec.*|*-spec.*|*.spec.*|conftest.py) return 0 ;;
+    test_*|*_test.*|*-test.*|*.test.*|*_spec.*|*-spec.*|*.spec.*|conftest.py|playwright*.config.*|vitest*.config.*|vitest.setup.*|jest*.config.*|jest.setup.*|cypress*.config.*|pytest.ini|.mocharc.*) return 0 ;;
   esac
   case $obase in
     *Test.*|*Tests.*|*Spec.*|Test[[:upper:]]*) return 0 ;;
@@ -199,19 +226,19 @@ is_test_path() {
 # 6. Rules by role.
 case $role in
   reviewer|security|qc|helper|tech-lead)
-    block "ncd-office: the $role role may not edit project files. Put your findings in your report."
+    block "ncd-office: the $role role may not edit project files. Put your findings in your report, or write a helper script in a new folder from 'mktemp -d'."
     ;;
-  scout|analyst|architect|reporter)
+  scout|analyst|architect|reporter|designer)
     base=${path##*/}
     ext=""
     [[ $base == *.* ]] && ext=${base##*.}
     case $(lower "$ext") in
       md|mdx|txt|rst|adoc) ;;
-      *) block "ncd-office: the $role role may only write documents (.md, .txt). Code changes belong to dev." ;;
+      *) block "ncd-office: the $role role may only write documents (.md, .txt) in the project. Code changes belong to dev; prototypes and helper scripts go in a new folder from 'mktemp -d'." ;;
     esac
     ;;
   qa)
-    is_test_path || block "ncd-office: the qa role may only write test files. Report anything else that needs changing."
+    is_test_path || block "ncd-office: the qa role may only write test files in the project. Helper scripts and changed copies go in a new folder from 'mktemp -d'. If this is a test file under another name, report its path so the Lead can add it to .team/test-paths.txt."
     ;;
   dev)
     if [[ -n $root && -f $root/.team/locked-tests.txt ]]; then

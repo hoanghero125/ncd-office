@@ -12,7 +12,7 @@ field() { printf '%s' "$input" | "$JQ" -r "$1 // \"\" | tostring" 2>/dev/null; }
 
 role=$(field '.tool_input.subagent_type')
 case $role in
-  ncd:analyst|ncd:reviewer|ncd:security|ncd:qc|ncd:tech-lead) ;;
+  ncd:analyst|ncd:reviewer|ncd:security|ncd:qc|ncd:designer|ncd:tech-lead) ;;
   *) exit 0 ;;
 esac
 
