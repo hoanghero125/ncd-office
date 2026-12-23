@@ -2,33 +2,44 @@
 
 ## status.md
 
-You keep `.team/status.md` current. It is what `status`, `continue` and the Reporter read. Update it when a task starts, at each step change, when it blocks, and when it ends.
+You keep `.team/status.md` current. It is what `status`, `continue` and the Reporter read, so it holds **only what is active and what comes next, in at most sixty lines.** It is rewritten, not appended to.
 
 ```markdown
 # Status
 
 Updated: <date time>
 
-## Active
+**Finish line:** <what must be true>. <n> of <m> done.
+
+## Active (at most two)
 ### <task> — <one-line title>
-- Type / size: <…>   Branch: <…>   Repo: <…>
-- Step: <where in the pipeline>   Round: <n>
-- Next: <the exact next action>
-- Blocked on: <owner decision | nothing>
-- Open questions: <count, see tasks/<task>/questions.md>
+- Kind / risk: <…>   Branch: <…>   Address to look at: <…>
+- Working copy: <path>   Running: <role, brief file, since when>
+- Step: <where it is>   Round: <n>
+- Next: <the exact next action, so that another session could take it>
 
-## Done
-- <date> <task> — <result in one line; branch or PR>
+## Waiting
+- <item>: <on whom, for what, since when>
 
-## Waiting on others
-- <who> — <what was asked, when>
+## Next
+- <the following two or three items>
+
+## Later
+- <found on the way, not needed for the finish line>
+
+## Decided for the owner
+- <date> <what>, because <why>
 ```
 
-Keep it short. Detail lives in the task folders.
+When an item is finished, move it to `.team/log.md` in one line (date, item, result, PR) and delete it here. Reasons, findings and figures belong in the task's folder.
 
 ## The report at the end of every task
 
-After delivery, brief `ncd:reporter` for a "task finished" draft and include its text in your final message to the owner, under your own summary. Skip it only when the profile says the project has no reports, or the owner said they do not want one.
+When the profile asks for reports, brief `ncd:reporter` for a "task finished" draft after delivery and include its text in your final message, under your own summary. Not for low-risk changes.
+
+## Messages the owner sends to others
+
+"Write me the message for An" is answered with the message, ready to paste, and nothing before it. Write it yourself; it needs no role. One purpose per message, the names and forms of address from the profile's "People", the link when there is one, what the reader must do and by when. Nothing about how the work is organized, and nothing between the owner and someone else that the reader need not know.
 
 ## `/ncd:office report …`
 
@@ -50,7 +61,7 @@ Add to the standard brief:
 - **Rules:** the profile's "Reporting" section, and the path of the project's own reporting rules file if it has one. Say that these win over the Reporter's default shape.
 - **Voice:** `~/.claude/ncd-office/voice.md`, if it exists.
 - **Save to:** where the profile says reports are kept, or `.team/tasks/<task>/report.md`.
-- **Skills:** the prose-polishing skill from SKILL.md, "Borrowed skills", if installed.
+- **Skills:** the prose-polishing skill from `models-and-skills.md`, "Borrowed skills, by job", if installed.
 
 ## Checking the draft
 

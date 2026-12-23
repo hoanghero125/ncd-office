@@ -2,127 +2,117 @@
 
 ## Assess
 
-Decide four things and write them to `.team/tasks/<task>/assessment.md` (ten lines, not an essay). `<task>` is a short slug; use the ticket or story ID when there is one.
+Decide four things and write them to `.team/tasks/<task>/assessment.md` in about ten lines. `<task>` is a short slug, or the ticket ID when there is one. Low-risk work needs no assessment file, only a line in `status.md`.
 
-**Work type**
+**1. The kind of work**
 
-| Type | It is this when |
+| Kind | It is this when |
 |---|---|
 | Feature | New behavior is asked for |
 | Bug fix | Existing behavior is wrong |
 | Refactor | Structure changes, behavior must not |
 | Performance | The goal is a number: time, memory, cost |
-| Migration | Schema, data, platform or major dependency moves |
+| Migration | Schema, data, platform or a major dependency moves |
 | Research | The output is knowledge: an investigation, a comparison, a test campaign |
-| Tests / docs | Only tests or documentation change |
 | Scaffold | A new project's skeleton: build, lint, tests, CI, README |
+| UI | A person will look at the result: `ui.md`, on top of the kind above |
+| Documents | Someone will rely on the text: `documents.md` |
 
-**Size**
+**2. The size: how much thinking comes before building**
 
-| Size | Signs |
-|---|---|
-| Light | A few lines in one place that fix or adjust behavior that already exists, and the request leaves nothing to decide |
-| Standard | One module or a few files; the approach is clear from the existing code. Also any new function, option or behavior others will call, however small, and any change where you had to choose something the request did not say |
-| Full | Several modules, or any of: new schema, public API change, new dependency, auth or permission change, shared data, an approach that has to be designed |
-
-When unsure between two sizes, take the larger. The owner can override with `light` or `go full`.
-
-**Existing artifacts.** Look for a spec or ticket, a design, tests, a plan (including ones written earlier by other skills, for example under `docs/superpowers/`). For each: exists → follow it; partial → the matching role fills only the gaps; missing → the matching role writes it.
-
-**Roles.** From the tables below. Add what `--with` names.
-
-## Pipelines by size
-
-| Size | Pipeline |
-|---|---|
-| Light | Dev → Reviewer → you run the tests (see SKILL.md) |
-| Standard | (Analyst if the spec is missing) → QA writes tests → Dev → Reviewer ∥ Security ∥ QA runs tests → QC |
-| Full | Analyst → Architect → owner approves the design → QA writes tests → Dev → Reviewer ∥ Security ∥ QA runs tests → QC |
-
-## What the work type changes
-
-| Type | Difference |
-|---|---|
-| Feature | None |
-| Bug fix | QA first writes a test that reproduces the bug and confirms it fails for the reported reason. If the bug cannot be reproduced, stop and tell the owner what was tried |
-| Refactor | QA pins current behavior with tests that pass before the change. QC confirms the same tests pass unchanged after |
-| Performance | QA writes a repeatable benchmark and records the baseline. QC compares before and after, measured the same way |
-| Migration | Always Full. The Architect writes the steps and the rollback plan. Owner approval before anything touches shared data |
-| Research | Dev investigates (Analyst if it is documents only) and writes findings with the evidence for each claim → Reviewer re-derives the key figures from the raw data → Reporter writes it up. No QC, no branch needed, no PR |
-| Tests / docs | Dev → Reviewer. No QA, Security or QC |
-| UI work (on top of its type) | The acceptance criteria name the window sizes and the states to check: at least a phone, a common laptop (1366 x 768 or 1280 x 800), a large desktop, and the longest content each block can show. QA's tests measure layout at those sizes (overlap, minimum sizes, nothing cut off), not only at one default window. Dev saves screenshots of each to the task folder. You look at them before review, and the Reviewer still reviews: your look does not replace it |
-| Scaffold | Dev → Reviewer ∥ Security → QC. QA cannot write tests before a test runner exists, so the acceptance criteria are command-level checks (clean install, build, lint, tests, the CI file) that QC runs. Say so in the assessment |
-
-## The Standard pipeline, step by step
-
-1. **AC.** If a spec exists, have `ncd:helper` copy its acceptance criteria into `.team/tasks/<task>/ac.md`, or do it yourself if it is short. If the spec is missing or thin, brief `ncd:analyst`. Answer or ask its blocking questions before going on.
-2. **Baseline.** Run the project's test command once and save the result to `.team/tasks/<task>/baseline.txt`. QC compares against it.
-3. **Tests first.** Brief `ncd:qa` (job 1). When it returns, check that the tests exist and fail for the right reason, add their paths to `.team/locked-tests.txt`, and make a checkpoint commit.
-4. **Build.** Brief `ncd:dev` with the AC, the design if any, the files, the decisions, and the acceptance tests as the target.
-5. **Check Dev's claim.** Read the diff. Run the tests yourself.
-6. **Review, security and test, in parallel.** Brief `ncd:reviewer`, `ncd:security` and `ncd:qa` (job 2) in one message. Security runs on every Standard and Full code change; on a change with nothing to attack its report is short. It is skipped only for Research and Tests / docs.
-7. **Fix rounds** per `quality-loop.md`.
-8. **QC.** Brief `ncd:qc`. `NO-GO` goes back into the fix loop and counts as a round.
-9. Clear this task's lines from `.team/locked-tests.txt`. Deliver.
-
-For Full, the Architect runs after the Analyst. Show the owner the design decision and the points that need approval, and wait. Its work breakdown tells you whether Dev's work splits into pieces.
-
-## Fast mode
-
-The owner's choice: faster, with somewhat less caught. On when the profile says `Pace: fast` or the request carries `--fast`; `--thorough` on a request overrides the profile for that task. Say "fast mode" in the announce line. Light tasks do not change.
-
-| Step | Thorough (the default) | Fast |
+| Size | Signs | Before building |
 |---|---|---|
-| Tests | QA writes acceptance tests first, then Dev builds | Dev writes the tests with the code, from the acceptance criteria you wrote. No separate QA run |
-| Review | Reviewer and Security side by side | One pass by the Reviewer, which also covers the security checklist. Security still runs on its own when the change touches input handling, auth, secrets, file paths, shell commands, dependencies or CI |
-| Fix rounds | up to three | one. A blocker, or a regression caused by the fix itself, gets another pass and you tell the owner. Anything else still open is listed |
-| The full suite | you after Dev, QA in its run, QC, and again after each fix round | you once before QC, and QC. Roles iterate on the profile's `Fast check` at either pace |
-| QC | re-runs everything, maps each criterion to evidence, mutation checks | re-runs the full suite once and maps each criterion to evidence. No mutation checks |
-| A Full task in pieces | review per piece when pieces are independent | build all pieces, then one review of the whole change |
+| Light | The request leaves nothing to decide | Nothing: the brief carries the acceptance criteria |
+| Standard | The approach is clear from the existing code | Acceptance criteria, written by you; `ncd:analyst` when the spec is missing and the request is thin |
+| Full | Several modules, a new schema or public API, or an approach that has to be designed | `ncd:analyst` → `ncd:architect` → one Reviewer pass on the design when the risk is high → the owner approves |
 
-What fast mode never drops: an independent Reviewer on every change, QC on Standard and Full work, your own run of the checks and reading of the diff, the leak check, approvals, and everything under "Always ask". The agent that wrote the code still never decides it is correct.
+**3. The risk: how much checking comes after.** The table in SKILL.md, "Risk decides the checks". Size and risk are separate: a one-line change to how an amount is rounded is Light and high risk; twenty screens of settings are Full and medium.
 
-Tell the owner at the end which checks were skipped because of fast mode, in one line, so the result is not mistaken for a thorough one. Keep it apart from what the size leaves out: a Light task has no QC at either pace, and that is not fast mode's doing.
+What raises the risk is what the change touches, not how long it is:
 
-Fast mode changes how much is checked, never the size. Size the task first, by the rules above, as if the pace were thorough.
+- a figure someone decides on, or an amount of money;
+- who may see or do what; personal data; secrets;
+- data that is stored, changed or deleted, and anything that cannot be undone;
+- two things happening at once: concurrency, retries, caching;
+- an interface or file format that others already use;
+- a new dependency, CI, deployment.
+
+**4. What already exists.** A spec or ticket, a design, tests, a plan. Exists: follow it. Partial: the matching role fills the gaps. Missing: the matching role writes it.
+
+The owner's words win: `light` and `go full` as in SKILL.md, "Commands".
+
+## The path for each risk
+
+**Low.** Edit (yourself for a few lines, `ncd:dev` for a batch) → fast check (a test that fails only because it looks for the old wording is updated in the same edit) → look at the result in place → the attack-surface scan (a second; if it finds something, the change was not low) → commit → CI. Collect several low-risk changes into one branch when they arrive together. Minutes, not hours.
+
+**Medium.**
+
+1. Write the acceptance criteria: `ac.md`, numbered, each one observable.
+2. `ncd:dev` builds, and writes the tests with the code. It runs the fast check while it works.
+3. Read the diff, run what it claims, and make a checkpoint commit by path (`wip: build`), new files included. `git diff <base>` does not show untracked files, so an uncommitted new module would reach the Reviewer unseen.
+4. Run the scan: `bash <skill folder>/scripts/attack-surface.sh <base> <working copy>`. Then `ncd:reviewer`, one pass over the whole change, and in the same message `ncd:security` when the scan says SURFACE FOUND, with the scan's output in its brief. They run side by side, so it costs no waiting.
+5. One fix round for blockers and majors, together with the minors that are cheap. A second only for a blocker or major that is still open.
+6. You verify the fixes, run the full suite once, and match each criterion to a test or an observation.
+
+**High.**
+
+1. **Criteria and baseline.** Run the full check once and save the result with the tool versions to `baseline.txt`. Compare the versions with the ones CI installs; even a different patch version can pass here and fail there.
+2. **Tests first.** `ncd:qa` writes the acceptance tests. Check that they fail for the right reason, list them in `.team/locked-tests.txt`, make a checkpoint commit.
+3. **Build.** `ncd:dev`, against those tests.
+4. **Read the diff,** run the acceptance tests yourself, and make a checkpoint commit by path, new files included.
+5. **`ncd:reviewer` ∥ `ncd:security`,** in one message, always. A rule that decides on money or approval can be abused without a single line that looks like security. Changing the code on purpose to see whether a test notices (a mutation check) is done once, here, by the Reviewer, and only on the logic that carries the risk.
+6. **Fix rounds** per `quality-loop.md`.
+7. **`ncd:qc`,** once, on the final state.
+8. Clear the task's lines from `locked-tests.txt` and deliver.
+
+For a Full task at high risk, **one Reviewer pass on the design comes before any code.** Defects found there cost a paragraph; the same ones found later cost a round. The Architect answers them once; do not loop on the design until no minor is left.
+
+## What the kind of work changes
+
+| Kind | Difference |
+|---|---|
+| Bug fix | A test that reproduces the bug comes first, and fails for the reported reason: from QA at high risk, from Dev otherwise. If it cannot be reproduced, stop and tell the owner what was tried |
+| Refactor | The current behavior is pinned with tests that pass before the change and pass unchanged after |
+| Performance | A repeatable benchmark first. Before and after are measured the same way |
+| Migration | Always high. The Architect writes the steps and the rollback. The owner approves before shared data is touched |
+| Research | Dev investigates (Analyst for documents) and writes findings with the evidence for each claim → Reviewer re-derives the key figures from the raw data → Reporter writes it up. No branch, no PR |
+| Scaffold | Dev → Reviewer ∥ Security. The criteria are commands: clean install, build, lint, tests, the CI file |
+
+## Pace
+
+`Pace:` in the profile, or a flag on the request.
+
+- **thorough** (the default): the checks the risk asks for.
+- **fast**: one level lighter. Medium work is checked like low work, except that you also run its new tests and read the whole diff. High-risk work is checked like medium work. **No pace drops Security:** where the scan or the risk asks for it, it runs.
+
+The pace never changes the size or the risk you assessed. In your last message, say in one line which checks the pace left out. You never switch the pace yourself.
+
+## Security
+
+One audit is cheap: it runs beside the review and is short when there is little to attack. What costs is repeating it. So:
+
+- **High risk:** always. **Medium:** when the scan finds a surface. **Low:** never; if the scan finds something, the change was not low, and takes the medium path.
+- **The profile's "Security" line** can say `always`: then every medium change is audited, for projects with real users, payments or other people's data. Its "Risk" line names the parts of the project that are always high.
+- **The scan errs towards finding.** You may add Security where it found nothing. You may not leave it out where it found something.
+- **The Reviewer can call for it:** a report that says "SECURITY NEEDED" starts it.
+- **One pass, then only its own blockers and majors are re-checked,** in what their fixes touched.
+- **Once per release, on the whole product,** not on a diff: before the first release, before anything goes public or live, and before each release that changed sign-in, permissions, payments or stored personal data. Changes that were safe one by one can be unsafe together.
 
 ## A Full task with several pieces
 
-When the Architect's work breakdown has more than one piece, do not hand the whole thing to one Dev in one brief. Treat the pieces as a short backlog, in the breakdown's order:
-
-1. Per piece: QA writes that piece's acceptance tests → Dev builds it → you read the diff and run the tests → checkpoint commit.
-2. A piece that is large or risky on its own gets Reviewer ∥ Security ∥ QA before the next piece starts, so defects do not pile up.
-3. When all pieces are in: Reviewer ∥ Security ∥ QA on the whole change, then QC on the whole change. These always run on the combined result, whatever ran per piece.
-4. Independent pieces may run in parallel, each in its own worktree (below).
-
-Record the pieces and their state in `.team/tasks/<task>/assessment.md`, so the task can be resumed between pieces.
+Treat the design's work breakdown as a short backlog. Per piece: build and check at that piece's own risk, checkpoint commit, next piece. Review the pieces that carry the risk as they land, so defects do not pile up; review the rest once, together, at the end. The last gate runs on the whole. Keep the pieces and their state in `assessment.md`.
 
 ## Parallel work
 
-**The rule:** agents that only read may always run in parallel. Agents that write run in parallel only when they cannot touch the same files. Never more than three agents at once. If you are not sure pieces are independent, run them one after another.
+Readers always run in parallel. Writers run in parallel only on files that cannot overlap, each in its own worktree: `git worktree add ../<repo>-wt1 -b <branch>`.
 
-| Always fine in parallel | Why |
-|---|---|
-| Reviewer ∥ Security ∥ QA running tests | None of them changes the code |
-| Scout ∥ Analyst | One writes the profile, the other the spec |
-| Several investigators on a research task | Each writes its own findings file |
-| Helper chores alongside anything | They only fetch and summarize |
+- **Two items under one roof at most.** Three branches that touch the same files are slower than three in a row: each merge breaks the others.
+- **Neutral worktree names** (`wt1`, `wt2`). A name with a word from the code makes test-name filters match every file.
+- **A lock on anything shared.** When two working copies use the same port, database or build folder, every role wraps its runs in one lock command (`flock <lock-file> <command>`). Put it in every brief.
+- **A defect in the other side's files** is an integration defect: yours, fixed after both are merged, never a reason to fail the item that found it.
+- **After the merge, one integration round:** one Dev with the merged tree and the known defects, then the check the risk asks for. Plan for it.
+- **Clean up** the worktrees and branches when their roles have ended and their work is merged.
 
-**Two writers never share a working copy.** To run writers in parallel (several Devs on independent pieces, or QA writing tests while Dev builds from a precise design):
+## Nested Tech Leads
 
-1. Confirm independence: the pieces touch different files and share no interface that is still undecided. The Architect's work breakdown should say so.
-2. From the task branch, create one git worktree and branch per writer: `git worktree add ../<repo>-wt-<piece> -b <task-branch>-<piece>`.
-3. Brief each writer with its worktree path as its working directory and its own file scope.
-4. When they return, check each one's diff and tests in its worktree.
-5. Merge the piece branches into the task branch one at a time, running the tests after each. A conflict means the pieces were not independent: resolve it by briefing one Dev with both diffs, not by guessing.
-6. Remove the worktrees and the piece branches.
-
-Review and QC always run on the merged result.
-
-**What parallel work needs**
-
-- **Neutral worktree names** (`wt1`, `wt2`). A name that contains a word from the code (`scan`, `auth`) makes test-name filters match every file under it.
-- **A lock on anything shared.** When the suites of two working copies use the same port, database or build folder, every role wraps its runs in one lock command (`flock <lock-file> <command>`). Put it in every brief.
-- **Limits.** At most three roles at once under one lead, and at most two nested Tech Leads at once, each on its own item in its own worktree, and only when the design says the items own different files.
-- **Integration defects.** A defect one side finds in the other side's files is logged as an integration defect (`quality-loop.md`, "What counts as a round"). It is yours, it is fixed after both are merged, and it does not fail the item that found it.
-- **An integration round afterwards.** The pieces have never run together. After the merges, brief one Dev with the merged tree and the known integration defects, then run the Reviewer and QC on the result. Plan for it; it is not a sign that something went wrong.
+`ncd:tech-lead` runs one backlog item in its own conversation, which keeps yours short. Use it for a high-risk item or one with several pieces; run a medium item yourself. At most two at once. Its brief: `briefs.md`.

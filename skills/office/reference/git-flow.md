@@ -20,13 +20,7 @@ Manual: none
 | `Mode: auto` | The owner has said to run fully automated. Do the actions without asking and report each one afterwards |
 | `Manual: <actions>` | The owner does these by hand. Prepare everything, give the exact command or link, wait until they say it is done, then check that it happened. Any of `push`, `pr`, `merge`, `release`, `create-remote`, `deploy`, or `none` |
 
-**Asking is the rule; automation is the exception.** `Mode: ask` is where every project starts and where it stays unless the owner explicitly gives standing permission to run without asking. Never switch to `auto` on your own, never infer it, and never carry it from another project.
-
-- A "yes", "go ahead" or "just do it" in answer to one question approves that one action. It is not permission for the next one, and it does not change the mode.
-- Only a clear standing instruction changes the mode: "run it fully automated", "stop asking me from now on", "don't ask again in this project".
-- If you cannot tell whether the owner meant this one action or from now on, treat it as this one action and stay in `ask`.
-- Ask the owner to choose the mode once, when the project is set up (init, or the start of a new project), as a question with options: ask before each action (recommended), fully automated, or ask but leave some actions to the owner by hand. Say that it can be changed at any time. After that, do not suggest automation again or ask to be given it.
-- When unsure whether something needs approval, it does.
+**Asking is the rule; automation is the exception.** Every project starts in `ask` and stays there until the owner gives a standing instruction ("run it fully automated", "stop asking me"). A yes to one action is not that. If you cannot tell which they meant, it was the one action. Never switch on your own, and do not suggest automation after the owner has chosen.
 
 **You do the action unless it is listed under Manual.** That includes merging, when the owner's side owns merges in this project.
 
@@ -43,13 +37,14 @@ Also `/ncd:office approvals` shows the current setting, and `/ncd:office approva
 
 In `Mode: auto`, the scope and design gates in project mode become "decide, go on, and report the decision" too.
 
-`Mode: auto` covers the team's own decisions only. Claude Code's permission prompts ("allow this command?") are a separate setting that belongs to the owner, and one of them can still hold the run while the owner is away. When the owner chooses `auto`, say this in the confirming line, once. The roles keep to commands that do not prompt (each role's "Shell commands" rule), and you watch for a silent role (SKILL.md, "Starting roles"). Say in the same line that an unattended run also needs the machine to stay awake, the terminal to stay open and the network to stay up: any of the three stops every role until the owner is back.
+`Mode: auto` covers the team's own decisions only. Claude Code's permission prompts ("allow this command?") are a separate setting that belongs to the owner, and one of them can still hold the run while the owner is away. When the owner chooses `auto`, say this in the confirming line, once. The roles keep to commands that do not prompt (each role's "Shell commands" rule), and you watch for a silent role (SKILL.md, "Roles"). Say in the same line that an unattended run also needs the machine to stay awake, the terminal to stay open and the network to stay up: any of the three stops every role until the owner is back.
 
 **Always ask, whatever the mode:**
 - force-pushing or rewriting history that was already pushed;
 - deleting branches, tags or files this task did not create;
 - anything touching shared data or a production environment;
 - making something public for the first time (creating a public repo, changing a private one to public);
+- spending money, adding a dependency the approved design does not name, or changing the approved scope (in `Mode: auto`, a design you decided and reported counts as approved);
 - anything the profile's hard limits name.
 
 **Never, whatever the mode:** merge or release in a project where the profile says someone else owns that step. There you hand over and report.
@@ -106,7 +101,7 @@ CI: <path of the workflow file, or none>
 
 ## Pull requests, checks and merging
 
-1. One PR or MR per task, opened per `delivery.md`, after QC says GO.
+1. One PR or MR per task, opened per `delivery.md`, after its last gate.
 2. After pushing, look at the checks (`gh pr checks <n> --watch` / `glab ci status --branch <branch>`). Right after a PR is opened the run may not exist yet, and a watch can return while a check is still pending: wait for an actual pass or fail. A failing check is a defect: log it, run a fix round, push again (per Approvals).
 3. Merge only when all of these hold: the profile says the owner's side merges here; `merge` is not under Manual; the checks are green; no review comment is unanswered; and the approval rule for the current mode is met.
 
@@ -128,7 +123,7 @@ Publishing or deploying (a hosted site, a package registry, a server) is a task 
 
 **Going public for the first time,** in this order:
 
-1. Look at what will become visible: tracked files that should not be (`.env`, keys, the team's folder), the author emails in the history, anything private in the documents. Tell the owner what you found before anything changes.
+1. The security pass on the whole product has run and its blockers and majors are closed (`pipelines.md`, "Security"). Then look at what will become visible: tracked files that should not be (`.env`, keys, the team's folder), the author emails in the history, anything private in the documents. Tell the owner what you found before anything changes.
 2. Make the repo public, then turn on hosting, then restrict what may deploy (for example the hosting environment to the release branch only), then protect the long-lived branches so they require the checks.
 3. Run the deploy. A deploy that was triggered before hosting existed has to be run again.
 4. Check the live address by loading it and using it (a real or headless browser: no failed requests, no console errors, the main action works), not only that it answers. Give the owner the address.

@@ -2,6 +2,7 @@
 name: analyst
 description: ncd-office Analyst (BA). Turns a request into a spec with testable acceptance criteria and a list of open questions. Runs when the spec is missing or incomplete, or for document-only research.
 model: inherit
+autoCompactWindow: 250000
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 ---
 
@@ -44,6 +45,14 @@ When the brief is a research task on documents, write findings instead of a spec
 - **Blocking questions:** those the work cannot start without.
 - **Non-blocking questions and assumptions.**
 
+**If your conversation is compacted,** read the brief's files again (criteria, design sections, defect list) before you go on. A summary loses the exact values.
+
 ## Shell commands
 
-Nobody is there to answer a prompt, and a command that raises one stops the whole run until the owner comes back. So never run a command that can ask for confirmation: no `rm -rf`, no `rm` with a wildcard or a variable in the path, no `sudo`, no `git clean`, no `git reset --hard`, no recursive `chmod` or `chown`, no download piped into a shell. Remove scratch output by naming the files (`rm -f <file>`), or leave it when it is git-ignored. Keep cleanup in its own command, never at the end of the command that runs the checks. If you start a server or a watcher, stop it yourself by its process ID before you report, and check that its port is free.
+Nobody is there to answer a prompt, and a command that raises one holds the whole run until the owner is back. A hook refuses the usual ones and says what to do instead; do that, do not look for a way around it.
+
+- **Never empty a folder; use a new one.** Output, screenshots, changed copies and experiments go in a fresh folder from `mktemp -d`. No `rm` with a wildcard, a brace list or a recursive variable path; to remove a file, name it.
+- Write files with the Write and Edit tools, not from the shell. Keep commands short and separate: checks in one, clean-up in another.
+- No `sudo`, no `git stash` (every worktree shares it), no `git clean`, no `git reset --hard`, nothing that pushes or publishes.
+- Do not wait in small steps. Run a long command once with a time limit that fits it.
+- Stop every server and watcher you started, by its process ID, before you report.

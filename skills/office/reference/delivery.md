@@ -1,11 +1,11 @@
 # Git and delivery
 
-You own all git. Roles never commit, branch, push or open PRs. This file covers one task's branch, commits and handover. The project's flow, the approval setting, CI, merging and releases are in `git-flow.md`.
+You own all git. Roles never branch, push or open PRs. A role commits only when its brief says so; a nested Tech Lead makes `wip:` commits on its item's branch. This file covers one task's branch, commits and handover. The project's flow, the approval setting, CI, merging and releases are in `git-flow.md`.
 
 ## Before the work
 
 1. **Identity.** Compare `git config user.name` and `user.email` in the repo with the profile's "Git identity". If they differ, stop and ask. Never change the config yourself.
-2. **Clean tree.** `git status --short`. If there are uncommitted changes, stop and ask. Offer a new worktree (`git worktree add ../<repo>-<task> -b <branch>`) so the owner's changes stay untouched.
+2. **Clean tree.** `git status --short`. Uncommitted changes in tracked files: in `Mode: auto`, work in a new worktree (`git worktree add ../<repo>-wt1 -b <branch>`) and say so; in `Mode: ask`, ask. Untracked files never stop you, and are never staged.
 3. **Branch.** Name it per the profile's git flow, from its base branch (`main` in the simple flow, `develop` in GitFlow). Without a profile: `<type>/<short-slug>` from the current branch.
 4. **Several repos.** One task may touch more than one repo in a workspace. Each repo gets its own branch with the same name, its own checks and its own handover.
 
@@ -16,12 +16,14 @@ You own all git. Roles never commit, branch, push or open PRs. This file covers 
 - Stage by path: only the files this task created or changed. Never `git add -A` or `git add .`; other files in the tree belong to the owner.
 - Before every commit, look at the staged list. Nothing that looks like a secret or a local setting goes in (`.env`, key and certificate files, credentials, machine-specific config). If the task seems to need one committed, stop and ask.
 
-## After QC says GO
+## After the last gate
 
 1. **Final commits.** If the branch has never been pushed, replace the checkpoints with commits in the project's format: `git reset --soft <base>` and commit again, as one commit or a few logical ones (when the base was merged into the branch meanwhile, reset to the updated base, and check the tree is unchanged afterwards). If it has been pushed (a fix round after a PR was opened, review comments), do not rewrite it: add new commits on top in the project's format. Follow the profile's commit rules exactly, including attribution rules (the owner's and the project's rules on co-author or tool trailers come first; where they say nothing, your normal default applies; "leave no trace" is about the team and its process, in either case); a project with no format of its own gets Conventional Commits (`git-flow.md`, "Commits"). Write messages about the change and its reason, never about how it was produced.
 2. **Leak check.** `git log <base>..HEAD` and `git diff <base>...HEAD`: no mention of the team, agents, briefs, `.team/`, or private paths from the profile.
-3. **Run the tests once more** on the final commits.
+3. **Nothing changed since the last check?** `git diff <last checked commit> HEAD` is empty: do not run the suite again. Otherwise run the full check once, with linters and type checkers from clean (no cache), as CI does.
 4. **Hand over** per the delivery mode below.
+5. **After the merge:** update every tracker the profile lists (issues closed or commented, cards moved, links both ways), refresh the address the owner looks at, and tell them. "Is the board up to date?" should never need asking.
+6. **Clean up:** remove a worktree only when no role that started in it is still alive; a role whose folder is gone can no longer write anywhere. Work from the repository root with `git -C`.
 
 ## Delivery modes
 
@@ -95,5 +97,5 @@ For `/ncd:office review-comments`:
 1. Find the PR or MR for the current branch (`gh pr view` / `glab mr view`).
 2. Have `ncd:helper` fetch the comments and return them as defect entries (`quality-loop.md` format, raised by `pr-comment`), keeping author, file and line.
 3. Triage them yourself. A comment that is a question or a matter of taste is not a defect: list it for the owner with a suggested reply.
-4. Run a fix round: Dev fixes, the Reviewer re-checks the changed code, QA re-runs the tests, QC if the change is more than small.
+4. Judge the risk of what the comments ask for. Low: edit and look. Medium: Dev fixes, you verify. High: whoever raised or owns the point re-checks it, and QC runs only when product code changed.
 5. Show the owner the new commits and the suggested replies. Push per the approval setting. Posting a reply is a `pr` action: in `ask` mode, show the reply text and wait for a yes.
