@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 - 2026-12-24
+
+### Fixed
+
+- The attack-surface scan also reads removed lines and deleted files, so a change that takes a permission check away gets its security audit. It recognizes names such as `has_permission` and `hasPermission`, reads code that follows a comment, cannot be misled by an added line that looks like a file header, and asks for an audit when a new file cannot be read.
+- The file hook follows links, so a link in a temporary folder no longer leads around the rules for the project.
+- The command hook also reads `bash -c`, `eval`, full paths such as `/usr/bin/git`, and `gh api` calls that write.
+
 ## 0.2.0 - 2026-12-24
 
 ### Changed

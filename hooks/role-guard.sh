@@ -99,6 +99,23 @@ cwd=$(normalize "${cwd:-$PWD}")
 [[ $(slashes "$path") == /* ]] || path="$cwd/$path"
 path=$(normalize "$path")
 
+# Judge the place a write really lands in: follow links in the folders that
+# exist, and in the file itself.
+physical() {
+  local p=$1 rest="" real hops=0
+  while [[ -L $p && hops -lt 20 ]]; do
+    real=$(readlink "$p") || break
+    [[ $real == /* ]] || real=$(dirname "$p")/$real
+    p=$(normalize "$real"); hops=$((hops + 1))
+  done
+  while [[ ! -d $p && $p != / ]]; do rest="/${p##*/}$rest"; p=$(dirname "$p"); done
+  real=$(cd "$p" 2>/dev/null && pwd -P) || real=$p
+  [[ $real == / ]] && real=""
+  echo "$real$rest"
+}
+path=$(physical "$path")
+cwd=$(physical "$cwd")
+
 # 4. Team root: nearest directory at or above cwd containing .team/.
 root=""
 dir=$cwd
@@ -121,6 +138,20 @@ if [[ -z $root ]]; then
     fi
   fi
 fi
+
+# Is $2 a registered worktree of the repository $1? When git cannot say, yes:
+# then the folder is protected like the project.
+is_worktree() {
+  local list line
+  list=$(git -C "$1" worktree list --porcelain 2>/dev/null) || return 0
+  [[ -n $list ]] || return 0
+  while IFS= read -r line; do
+    [[ $line == "worktree "* ]] || continue
+    line=$(physical "$(normalize "${line#worktree }")")
+    if [[ $line == "$2" ]] || { ((windows)) && [[ $(lower "$line") == "$(lower "$2")" ]]; }; then return 0; fi
+  done <<<"$list"
+  return 1
+}
 
 # Nearest existing folder of the file.
 pdir=$(dirname "$path")
@@ -147,7 +178,7 @@ if [[ -z $root || $path != "$root/"* ]]; then
     top=$(normalize "$(git -C "$pdir" rev-parse --show-toplevel 2>/dev/null)")
     if [[ -z $root && -d $main/.team ]]; then root=$main; area=$main; fi
     if [[ -n $root && ( $main == "$root" || $main == "$root/"* ) ]] \
-       && git -C "$main" worktree list --porcelain 2>/dev/null | grep -qxF "worktree $top"; then
+       && is_worktree "$main" "$top"; then
       area=$top
     fi
   fi
@@ -176,7 +207,7 @@ if [[ -n $root && $path == "$root/.team/"* ]]; then exit 0; fi
 # worktrees. Without this, a role that needs a helper script writes it through
 # the shell instead.
 if [[ -z $root || ( $path != "$root/"* && $path != "$area/"* ) ]]; then
-  tmp=$(normalize "${TMPDIR:-/tmp}")
+  tmp=$(physical "$(normalize "${TMPDIR:-/tmp}")")
   case $path in
     /tmp/*|/private/tmp/*|/var/folders/*|/private/var/folders/*|"$tmp"/*|/[a-z]/[Uu]sers/*/[Aa]pp[Dd]ata/[Ll]ocal/[Tt]emp/*) exit 0 ;;
   esac

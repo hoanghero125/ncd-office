@@ -5,6 +5,9 @@
 # until the owner comes back. This hook refuses those commands at once and says
 # what to do instead. It also keeps roles from publishing, and from using the
 # git stash, which every worktree of a repository shares.
+# It reads the usual forms of a command, not every way a shell can hide one: it
+# keeps a role from stopping the run or publishing by habit. What must never be
+# possible belongs in Claude Code's own deny rules or in missing credentials.
 # Exit 0 = allow. Exit 2 + a line on stderr = refuse.
 
 JQ=${NCD_GUARD_JQ:-jq}
@@ -21,7 +24,8 @@ refuse() { echo "ncd-office: $1" >&2; exit 2; }
 # shell words that start a new command. Text inside quotes may be split too;
 # that can only refuse too much, never too little.
 parts=$(printf '%s\n' "$cmd" | sed -E 's/(&&|\|\||[;&|(){}`])/\n/g; s/(^|[[:space:]])(do|then|else|if|while|until|xargs|exec|env|command|nohup|time|timeout([[:space:]]+(-[^[:space:]]+|[0-9.]+[smhd]?|[A-Z]+))+|flock([[:space:]]+-[^[:space:]]+([[:space:]]+[0-9.]+)?)*[[:space:]]+[^[:space:]]+)[[:space:]]+/\n/g' \
-  | sed -E 's/^[[:space:]]+//; s/^([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)+//')
+  | sed -E "s/(^|[[:space:]])((ba|z|da|k)?sh([[:space:]]+-[a-z]+)*[[:space:]]+-[a-z]*c|eval)[[:space:]]+[\"']?/\\n/g" \
+  | sed -E 's/^[[:space:]]+//; s/["'\'']+[[:space:]]*$//; s/^([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)+//; s#^\\?[\"'"'"']?(/[^[:space:]]*/)?(rm|rmdir|git|gh|glab|sudo|npm|pnpm|yarn|bun)[\"'"'"']?([[:space:]]|$)#\2\3#')
 # { } above also splits a brace list (a/{b,c}), so look for that form in the raw text.
 brace_rm='(^|[;&|(`[:space:]])(rm|rmdir)[[:space:]][^;&|]*\{[^}]*,'
 
@@ -43,7 +47,7 @@ fi
 if grep -qE '^git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+|--[^[:space:]]+[[:space:]]+)*stash([[:space:]]*$|[[:space:]]+(-|push|pop|apply|drop|clear|save|branch))' <<<"$parts"; then
   refuse "the git stash is shared by every worktree of this repository, so another role's work could be taken or lost. To compare with an earlier version, use 'git show <ref>:<file>' or a copy in a new folder from 'mktemp -d'."
 fi
-if grep -qE '^git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+|--[^[:space:]]+[[:space:]]+)*push([[:space:]]|$)|^(npm|pnpm|yarn|bun|cargo|poetry|uv|twine|gem)[[:space:]]+(publish|upload)([[:space:]]|$)|^gh[[:space:]]+api[[:space:]].*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE)|^gh[[:space:]]+(pr[[:space:]]+(create|merge|comment|review|edit|close)|release[[:space:]]+(create|edit|delete)|repo[[:space:]]+(create|edit|delete)|issue[[:space:]]+(create|comment|close|edit))|^glab[[:space:]]+(mr|issue|release|repo)[[:space:]]+(create|merge|note|close|update|delete)' <<<"$parts"; then
+if grep -qE '^git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+|--[^[:space:]]+[[:space:]]+)*push([[:space:]]|$)|^(npm|pnpm|yarn|bun|cargo|poetry|uv|twine|gem)[[:space:]]+(publish|upload)([[:space:]]|$)|^gh[[:space:]]+api[[:space:]].*((-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE)|[[:space:]](-f|-F|--field|--raw-field|--input)[[:space:]=])|^gh[[:space:]]+(pr[[:space:]]+(create|merge|comment|review|edit|close)|release[[:space:]]+(create|edit|delete)|repo[[:space:]]+(create|edit|delete)|issue[[:space:]]+(create|comment|close|edit))|^glab[[:space:]]+(mr|issue|release|repo)[[:space:]]+(create|merge|note|close|update|delete)' <<<"$parts"; then
   refuse "roles do not push, open or change anything on the remote. The Lead does that. Put what should be published in your report."
 fi
 exit 0

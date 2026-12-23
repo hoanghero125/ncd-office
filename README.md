@@ -146,7 +146,7 @@ Hooks keep each role to its job:
 - **Commands:** a role is refused the usual commands that push or publish, the git stash (all worktrees share it), and deletes that would stop at a confirmation prompt.
 - **Models:** the cap described above.
 
-They cover the file-editing tools and the usual forms of a command. A role that runs commands could still change files through the shell, and symlinks are not resolved. The real checks do not depend on the hooks: the Lead reads every diff, and tests that were weakened are looked for by the Reviewer and by QC.
+They cover the file-editing tools and the usual forms of a command, not every way a shell can hide one. A role that runs commands could still change files through the shell. What must never be possible belongs in Claude Code's own deny rules, or in credentials the session does not have. The real checks do not depend on the hooks: the Lead reads every diff, and tests that were weakened are looked for by the Reviewer and by QC.
 
 ## Works best with these skills installed
 
