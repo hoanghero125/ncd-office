@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 - 2026-12-24
+
+### Fixed
+
+- The file hook follows a link whose target ends in a slash to the right folder. Before, a project opened through such a link was not protected.
+- The command hook reads a command after a comment line that ends in a backslash.
+
 ## 0.2.2 - 2026-12-24
 
 ### Fixed

@@ -17,7 +17,7 @@ agent=$(printf '%s' "$input" | "$JQ" -r '.agent_type // "" | tostring' 2>/dev/nu
 [[ $agent == ncd:* ]] || exit 0
 cmd=$(printf '%s' "$input" | "$JQ" -r '.tool_input.command // "" | tostring' 2>/dev/null)
 [[ -n $cmd ]] || exit 0
-cmd=${cmd//\\$'\n'/ }  # join lines that end in a backslash
+cmd+=$'\n'${cmd//\\$'\n'/}  # and once more with lines that end in a backslash joined
 
 refuse() { echo "ncd-office: $1" >&2; exit 2; }
 

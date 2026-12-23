@@ -113,6 +113,7 @@ physical() {
     [[ -L $p ]] || break
     hops=$((hops + 1)); ((hops > 20)) && break
     t=$(readlink "$p") || break
+    while [[ $t == */ && $t != / ]]; do t=${t%/}; done
     [[ $t == /* ]] || t=$real/$t
     d=$(cd "$(dirname "$t")" 2>/dev/null && pwd -P) && p=${d%/}/${t##*/} || p=$(normalize "$t")
   done
