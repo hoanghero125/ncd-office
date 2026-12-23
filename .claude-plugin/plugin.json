@@ -1,7 +1,7 @@
 {
   "name": "ncd",
-  "version": "0.1.0",
-  "description": "ncd-office: an adaptive software team in one command. Sizes up the task, staffs the roles it needs on fitting models, and never lets the author of code judge it.",
+  "version": "0.2.0",
+  "description": "ncd-office: an adaptive software team in one command. Checks each change as hard as its risk asks, uses the product before showing it, and never lets the author of code judge it.",
   "author": {
     "name": "hoanghero125"
   },

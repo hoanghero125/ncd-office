@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.2.0 - 2026-12-24
+
+### Changed
+
+- **Risk decides the checks.** Each change is low, medium or high risk. Wording and spacing take an edit, a look and CI. Ordinary work takes one review, with a security audit beside it when there is something to attack. Money, permissions, stored data and the like keep the full path: tests first, review and security side by side, a last gate.
+- **Minors no longer start rounds.** They are fixed in one batch that the Lead verifies. The last gate says NO-GO only for a blocker or a major.
+- **Fast** now means one level lighter than the risk asks for.
+- The main skill file is less than half its former length, so all of it survives a context compaction.
+- `status.md` holds only what is active and what comes next; finished work moves to `log.md`.
+- Dev writes the tests with the code on ordinary work. QA writes acceptance tests first where a mistake is costly. Mistakes in QA's tests are collected and fixed in one go.
+
+### Added
+
+- **A path for anything a person looks at:** a direction from a real reference, one real screen shown before the rest is built, one fixed address to look at, a checklist of what people notice first.
+- **A Designer role** that uses the running product, watches it change frame by frame, and says what the owner would send back.
+- **A scan for attack surface** decides whether a Security audit runs on ordinary work, so that it no longer depends on the Lead's judgment. High-risk work is always audited, no pace drops the audit, and the whole product is audited once before a release.
+- **A path for documents:** sources close first, derived documents after, whole documents are read.
+- **A finish line** in every milestone, with a count of what is left, and at most two items open at once.
+- People, trackers, the address to look at and the project's own risks in the profile.
+- A hook that refuses commands which would stop a role at a confirmation prompt, the shared git stash, and publishing by a role.
+- Roles compact their conversation at 200,000 to 250,000 tokens; a nested Tech Lead keeps its cache for an hour. Needs Claude Code 2.1.296 or later; older versions ignore it.
+
+### Fixed
+
+- The session note was missing when a session was opened in the parent folder of the project.
+- After a compaction, the note says what to read again.
+- Roles could not write helper scripts in temporary folders.
+- A role whose folder had been removed could no longer write its own task files, and locked tests were no longer protected from it.
+- QA could not edit test configuration and some common test folders.
+
 ## 0.1.0 - 2026-12-09
 
 First public version.
