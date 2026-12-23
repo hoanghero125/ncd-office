@@ -10,29 +10,34 @@
 # per kind below it, or "NO SURFACE". Exit 2 when it could not look.
 # It errs on the side of finding something: an audit too many is cheap.
 
+export LC_ALL=C  # every byte is readable, whatever the file's encoding
 base=${1:?usage: attack-surface.sh <base> [<repo>]}; repo=${2:-.}
 cd "$repo" 2>/dev/null && git rev-parse --verify -q "$base^{commit}" >/dev/null || { echo "attack-surface: no such base or repository" >&2; exit 2; }
+
+g() { git -c core.quotePath=false "$@"; }  # names as they are, accents included
 
 # Text that cannot be attacked: documents, pictures, translations, tests.
 skip='(^|/)(tests?|__tests__|spec|specs|e2e[^/]*|fixtures|docs?|locales?|i18n|\.team)/|\.(md|mdx|txt|rst|svg|png|jpe?g|gif|webp|ico|woff2?|css|scss|snap|po|docx|pptx|xlsx|pdf)$|(^|/)(test_[^/]*|[^/]*[._-](test|spec)\.[a-z]+|conftest\.py|CHANGELOG[^/]*|LICENSE[^/]*)$'
 
-names=$( { git diff --name-only "$base"; git ls-files --others --exclude-standard; } | sort -u)
+names=$( { g diff --name-only "$base"; g ls-files --others --exclude-standard; } | sort -u)
 code=$(grep -vE "$skip" <<<"$names")
 # file:line:text for every changed line. A header counts as one only outside a
 # hunk, so an added line that starts with "++" cannot pass for a file name.
-changed=$(git diff -U0 --no-color --no-ext-diff "$base" | awk '
+changed=$(g diff -U0 --no-color --no-ext-diff --no-textconv "$base" | awk '
   left+right<=0 && /^--- /  {old=substr($0,7); next}
   left+right<=0 && /^\+\+\+ / {new=substr($0,7); file=($0=="+++ /dev/null")?old:new; next}
   left+right<=0 && /^@@ /   {split($2,a,","); split($3,b,","); left=(2 in a)?a[2]:1; right=(2 in b)?b[2]:1; n=substr(b[1],2)+0; o=substr(a[1],2)+0; delete a; delete b; next}
   /^-/  && left>0  {left--;  print file ":" o++ ":" substr($0,2) " (removed)"; next}
   /^\+/ && right>0 {right--; print file ":" n++ ":" substr($0,2); next}')
-unread=""
-while IFS= read -r f; do
-  [[ -n $f && -f $f ]] || continue
+# A tracked file git will not show as text (binary, or marked so).
+unread=$(g diff --numstat --no-textconv "$base" | awk -F'\t' '$1=="-"{print $3}' | grep -vE "$skip" | head -1)
+while IFS= read -r -d '' f; do
+  grep -qE "$skip" <<<"$f" && continue
+  [[ -f $f && -r $f ]] || { unread=${unread:-$f}; continue; }
   if (( $(tr -d '\000' < "$f" | wc -c) != $(wc -c < "$f") )); then unread=${unread:-$f}; continue; fi
   changed+=$'\n'$(grep -aHn '' -- "$f" | head -20000)
   (( $(wc -l < "$f") > 20000 )) && unread=${unread:-$f}
-done < <(git ls-files --others --exclude-standard | grep -vE "$skip")
+done < <(git ls-files -z --others --exclude-standard)
 added=$(SKIP=$skip awk '{f=$0; sub(/:[0-9]+:.*/,"",f)} f !~ ENVIRON["SKIP"]' <<<"$changed" | grep -vE ':[0-9]+:[[:space:]]*(#([[:space:]!]|$)|//)')
 
 out=""

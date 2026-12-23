@@ -102,18 +102,25 @@ path=$(normalize "$path")
 # Judge the place a write really lands in: follow links in the folders that
 # exist, and in the file itself.
 physical() {
-  local p=$1 rest="" real hops=0
-  while [[ -L $p && hops -lt 20 ]]; do
-    real=$(readlink "$p") || break
-    [[ $real == /* ]] || real=$(dirname "$p")/$real
-    p=$(normalize "$real"); hops=$((hops + 1))
+  local p=$1 hops=0 d base real t
+  while :; do
+    base=""; d=$p
+    if [[ -L $p || ! -d $p ]]; then base=${p##*/}; d=$(dirname "$p"); fi
+    while [[ ! -d $d && $d != / ]]; do base="${d##*/}/$base"; d=$(dirname "$d"); done
+    real=$(cd "$d" 2>/dev/null && pwd -P) || real=$d
+    [[ $real == / ]] && real=""
+    p=$real${base:+/$base}; p=${p:-/}
+    [[ -L $p ]] || break
+    hops=$((hops + 1)); ((hops > 20)) && break
+    t=$(readlink "$p") || break
+    [[ $t == /* ]] || t=$real/$t
+    d=$(cd "$(dirname "$t")" 2>/dev/null && pwd -P) && p=${d%/}/${t##*/} || p=$(normalize "$t")
   done
-  while [[ ! -d $p && $p != / ]]; do rest="/${p##*/}$rest"; p=$(dirname "$p"); done
-  real=$(cd "$p" 2>/dev/null && pwd -P) || real=$p
-  [[ $real == / ]] && real=""
-  echo "$real$rest"
+  echo "$p"
 }
+named=$path  # as the role wrote it; the checks below look at both forms
 path=$(physical "$path")
+[[ -L $path ]] && block "ncd-office: this path is a loop of links. Use a plain path."
 cwd=$(physical "$cwd")
 
 # 4. Team root: nearest directory at or above cwd containing .team/.
@@ -185,31 +192,27 @@ if [[ -z $root || $path != "$root/"* ]]; then
 fi
 
 # Control files (locked-tests*, test-paths* in any .team folder): only the Lead may change them.
-lcpath=$(lower "$path")
-cbase=${lcpath##*/}
-cbase=${cbase%"${cbase##*[!. ]}"}
-case $cbase in
-  locked-tests*|test-paths*)
-    IFS=/ read -ra csegs <<< "${lcpath%/*}"
-    for seg in "${csegs[@]}"; do
-      if [[ $seg == .team ]]; then
-        [[ $role == tech-lead ]] && break  # falls through to the normal rules below
-        block "ncd-office: this file is maintained by the Lead and may not be changed by the $role role."
-      fi
-    done
-    ;;
-esac
+for form in "$named" "$path"; do
+  lcpath=$(lower "$form")
+  cbase=${lcpath##*/}
+  cbase=${cbase%"${cbase##*[!. ]}"}
+  case $cbase in locked-tests*|test-paths*) ;; *) continue ;; esac
+  [[ $role == tech-lead ]] && continue  # the normal rules below apply
+  [[ /${lcpath%/*}/ == */.team/* ]] \
+    && block "ncd-office: this file is maintained by the Lead and may not be changed by the $role role."
+done
 
 # 5. Working files under .team/ are open to every role.
 if [[ -n $root && $path == "$root/.team/"* ]]; then exit 0; fi
 
+scratch=0
 # So is scratch space: a temporary folder that is not the project or one of its
 # worktrees. Without this, a role that needs a helper script writes it through
 # the shell instead.
 if [[ -z $root || ( $path != "$root/"* && $path != "$area/"* ) ]]; then
   tmp=$(physical "$(normalize "${TMPDIR:-/tmp}")")
   case $path in
-    /tmp/*|/private/tmp/*|/var/folders/*|/private/var/folders/*|"$tmp"/*|/[a-z]/[Uu]sers/*/[Aa]pp[Dd]ata/[Ll]ocal/[Tt]emp/*) exit 0 ;;
+    /tmp/*|/private/tmp/*|/var/folders/*|/private/var/folders/*|"$tmp"/*|/[a-z]/[Uu]sers/*/[Aa]pp[Dd]ata/[Ll]ocal/[Tt]emp/*) scratch=1 ;;
   esac
 fi
 
@@ -254,7 +257,9 @@ is_test_path() {
   return 1
 }
 
-# 6. Rules by role.
+# 6. Rules by role. Dev may write anywhere but to a locked test, also when that
+# test is a link to a file elsewhere.
+((scratch)) && [[ $role != dev ]] && exit 0
 case $role in
   reviewer|security|qc|helper|tech-lead)
     block "ncd-office: the $role role may not edit project files. Put your findings in your report, or write a helper script in a new folder from 'mktemp -d'."
@@ -276,7 +281,8 @@ case $role in
       while IFS= read -r line; do
         if [[ $line == /* ]]; then cands=("$line"); else cands=("$root/$line" "$area/$line"); fi
         for cand in "${cands[@]}"; do
-          [[ $(lower "$(normalize "$cand")") == "$(lower "$path")" ]] || continue
+          cand=$(normalize "$cand")
+          [[ $(lower "$cand") == "$(lower "$named")" || $(lower "$(physical "$cand")") == "$(lower "$path")" ]] || continue
           block "ncd-office: this is an acceptance test written by QA and may not be changed by dev. Report the problem instead."
         done
       done < <(list_lines "$root/.team/locked-tests.txt")

@@ -1,6 +1,6 @@
 {
   "name": "ncd",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "ncd-office: an adaptive software team in one command. Checks each change as hard as its risk asks, uses the product before showing it, and never lets the author of code judge it.",
   "author": {
     "name": "hoanghero125"

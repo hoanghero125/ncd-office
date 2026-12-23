@@ -17,6 +17,7 @@ agent=$(printf '%s' "$input" | "$JQ" -r '.agent_type // "" | tostring' 2>/dev/nu
 [[ $agent == ncd:* ]] || exit 0
 cmd=$(printf '%s' "$input" | "$JQ" -r '.tool_input.command // "" | tostring' 2>/dev/null)
 [[ -n $cmd ]] || exit 0
+cmd=${cmd//\\$'\n'/ }  # join lines that end in a backslash
 
 refuse() { echo "ncd-office: $1" >&2; exit 2; }
 
@@ -47,7 +48,7 @@ fi
 if grep -qE '^git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+|--[^[:space:]]+[[:space:]]+)*stash([[:space:]]*$|[[:space:]]+(-|push|pop|apply|drop|clear|save|branch))' <<<"$parts"; then
   refuse "the git stash is shared by every worktree of this repository, so another role's work could be taken or lost. To compare with an earlier version, use 'git show <ref>:<file>' or a copy in a new folder from 'mktemp -d'."
 fi
-if grep -qE '^git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+|--[^[:space:]]+[[:space:]]+)*push([[:space:]]|$)|^(npm|pnpm|yarn|bun|cargo|poetry|uv|twine|gem)[[:space:]]+(publish|upload)([[:space:]]|$)|^gh[[:space:]]+api[[:space:]].*((-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE)|[[:space:]](-f|-F|--field|--raw-field|--input)[[:space:]=])|^gh[[:space:]]+(pr[[:space:]]+(create|merge|comment|review|edit|close)|release[[:space:]]+(create|edit|delete)|repo[[:space:]]+(create|edit|delete)|issue[[:space:]]+(create|comment|close|edit))|^glab[[:space:]]+(mr|issue|release|repo)[[:space:]]+(create|merge|note|close|update|delete)' <<<"$parts"; then
+if grep -qE '^git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+|--[^[:space:]]+[[:space:]]+)*push([[:space:]]|$)|^(npm|pnpm|yarn|bun|cargo|poetry|uv|twine|gem)[[:space:]]+(publish|upload)([[:space:]]|$)|^gh[[:space:]]+api([[:space:]]|[[:space:]].*[[:space:]])((-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE)|-[fF]|--(field|raw-field|input)([[:space:]=]|$))|^gh[[:space:]]+(pr[[:space:]]+(create|merge|comment|review|edit|close)|release[[:space:]]+(create|edit|delete)|repo[[:space:]]+(create|edit|delete)|issue[[:space:]]+(create|comment|close|edit))|^glab[[:space:]]+(mr|issue|release|repo)[[:space:]]+(create|merge|note|close|update|delete)' <<<"$parts"; then
   refuse "roles do not push, open or change anything on the remote. The Lead does that. Put what should be published in your report."
 fi
 exit 0

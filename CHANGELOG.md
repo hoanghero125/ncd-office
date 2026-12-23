@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 - 2026-12-24
+
+### Fixed
+
+- The attack-surface scan reads new files with accented or quoted names, files that are not UTF-8, and says so when git will not show a file as text.
+- Locked tests stay protected when the project is opened through a link (0.2.1 lost this), and when a locked test is itself a link.
+- The command hook reads commands that continue on the next line, and every order of options in `gh api`.
+
 ## 0.2.1 - 2026-12-24
 
 ### Fixed
